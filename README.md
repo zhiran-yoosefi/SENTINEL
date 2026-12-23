@@ -74,7 +74,7 @@ Handler or 403 response
 
 ## Local development
 
-Requirements: PHP 8.4+, Composer and Redis. The HTTP middleware uses PSR-7/PSR-15 interfaces.
+Requirements: PHP 8.4+, Composer and Redis. The HTTP middleware uses PSR-7/PSR-15 interfaces. Refresh-token persistence and integration tests require the PDO PostgreSQL driver and PostgreSQL 16+.
 
 ```bash
 composer install
@@ -89,6 +89,7 @@ composer format
 src/Domain/                  # Authorization invariants and value objects
 src/Infrastructure/Http/     # PSR-15 middleware
 src/Infrastructure/Redis/    # Redis executor, rate limiter and Lua script
+src/Infrastructure/Persistence/ # PostgreSQL refresh-token lifecycle service
 database/schema.sql          # Tenant, role and refresh-token reference schema
 tests/Unit/                  # Policy, middleware and adapter tests
 docs/                        # Architecture, threat model and token lifecycle
@@ -96,7 +97,7 @@ docs/                        # Architecture, threat model and token lifecycle
 
 ## Security boundary
 
-SENTINEL is not an identity provider or a complete API gateway. OAuth/OIDC token issuance, refresh-token rotation and revocation, key management, persistent tenant repositories and audit storage remain application responsibilities. The PostgreSQL schema documents the intended identity data model but is not yet connected to a repository implementation.
+SENTINEL is not an identity provider or a complete API gateway. Access-token issuance (JWT or OAuth/OIDC), signing-key management, persistent role/tenant repositories and audit storage remain application responsibilities. The refresh-token service is wired to PostgreSQL membership and digest storage; it issues opaque refresh credentials, rotates them once, revokes token families on reuse and supports explicit family revocation.
 
 The project has not undergone an independent security audit. Do not treat the library as a substitute for application-level authorization review, penetration testing or operational controls. See [SECURITY.md](SECURITY.md).
 
