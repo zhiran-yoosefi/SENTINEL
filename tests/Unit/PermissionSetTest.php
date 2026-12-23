@@ -38,4 +38,11 @@ final class PermissionSetTest extends TestCase
 
         new PermissionSet(['invoice']);
     }
+
+    public function test_unsupported_action_wildcard_is_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new PermissionSet(['*.read']);
+    }
 }
