@@ -12,7 +12,8 @@ final class RedisRateLimiterTest extends TestCase
 {
     public function test_it_executes_the_lua_script_and_returns_a_decision(): void
     {
-        $redis = new class implements RedisCommandExecutor {
+        $redis = new class implements RedisCommandExecutor
+{
             /** @var list<string|int|float> */
             public array $arguments = [];
 
