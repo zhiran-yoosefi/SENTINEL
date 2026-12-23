@@ -56,6 +56,25 @@ if (! $decision->allowed) {
 
 The Lua script performs refill, consume, state persistence and key expiry atomically. Identities are hashed before being used as Redis keys. Install the optional `ext-redis` extension to use `PhpRedisExecutor`; other clients can implement `RedisCommandExecutor`.
 
+## Refresh-token lifecycle
+
+The PostgreSQL service issues opaque refresh credentials, stores only SHA-256 digests, rotates a credential once, and revokes the whole token family if a consumed token is presented again.
+
+```php
+use Sentinel\Infrastructure\Persistence\RefreshTokenService;
+
+$tokens = new RefreshTokenService($pdo);
+$issued = $tokens->issue($tenantUuid, $subjectUuid);
+
+// Send the new token to the client over the authenticated TLS session.
+$rotated = $tokens->rotate($tenantUuid, $subjectUuid, $issued->token);
+
+// Explicit logout revokes the complete family.
+$tokens->revoke($tenantUuid, $subjectUuid, $rotated->token);
+```
+
+The service checks active tenant membership on issuance and rotation. It does not create access JWTs; access-token signing and verification remain the responsibility of the integrating identity layer.
+
 ## Authorization flow
 
 ```text
