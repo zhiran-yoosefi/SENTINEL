@@ -1,78 +1,88 @@
 # SENTINEL
 
-**Security primitives for multi-tenant PHP APIs.**
+**Tenant-aware authorization and API security primitives for PHP.**
 
-SENTINEL is an experimental backend engineering project exploring authorization boundaries, tenant isolation, token lifecycle design and abuse protection. The repository currently contains a small, tested domain layer and a Redis token-bucket script; it is **not yet a complete identity provider or production API gateway**.
+SENTINEL is a framework-independent security domain library. It concentrates on a narrow set of security-critical decisions: permission evaluation, tenant isolation, validated rate-limit decisions and atomic rate-limit state transitions.
 
 [![CI](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml/badge.svg)](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml)
 ![PHP](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-## Engineering focus
+> **Project status:** an actively developed domain-layer prototype. It is not an identity provider, OAuth server or production API gateway. No production security claim is made.
 
-- Default-deny permission evaluation with exact and wildcard grants.
-- Explicit rate-limit decisions with validated counters.
-- Redis Lua token-bucket primitive for atomic rate-limit updates.
-- Security-first design notes for tenant boundaries and token handling.
+## Design priorities
 
-## Implemented today
+- **Default deny:** unknown or malformed permissions never grant access.
+- **Tenant isolation:** authorization requires the principal and resource to belong to the same tenant.
+- **Explicit policy:** authentication, tenant membership and authorization remain separate decisions.
+- **Atomic rate limiting:** the Redis Lua token-bucket script performs a bucket update as one Redis operation.
+- **Small trusted core:** domain rules have no Laravel runtime dependency.
 
-| Component | Current implementation |
+## Implemented
+
+| Component | Responsibility |
 |---|---|
-| `PermissionSet` | Exact grants, resource wildcards, global wildcard, invalid-request denial |
-| `RateLimitDecision` | Immutable decision value object with non-negative counter validation |
-| Redis token bucket | Lua script intended to perform the bucket update atomically |
-| Unit tests | Permission evaluation tests |
+| `PermissionSet` | Exact grants, resource wildcards and global wildcard evaluation |
+| `TenantPrincipal` | Immutable tenant-scoped actor context |
+| `TenantResource` | Validated tenant-scoped resource identity |
+| `TenantAccessPolicy` | Enforces tenant equality before permission evaluation |
+| `RateLimitDecision` | Immutable, validated rate-limit result |
+| Redis token bucket | Atomic refill, consume, retry-after and key expiry logic |
+| PHPUnit suite | Permission, tenant-boundary and value-object tests |
 
-## Planned, not yet implemented
-
-The following are design targets, **not claims of working features**: OAuth/OIDC endpoints, refresh-token persistence and rotation, tenant-aware database repositories, key rotation, audit-event storage, distributed middleware and a deployable API.
-
-## Architecture direction
+## Authorization flow
 
 ```text
-HTTP request
-    |
-Authentication boundary
-    |
-Tenant membership validation
-    |
-Permission policy (default deny)
-    |
-Application service
-    |
-Persistence + security audit event
+Authenticated principal
+        |
+Resolve trusted tenant membership
+        |
+Load resource with tenant scope
+        |
+TenantAccessPolicy
+   |             |
+tenant match?   PermissionSet
+   |             |
+ deny       allow / deny
 ```
 
-The design principle is to validate identity, tenant membership and authorization independently. Client-supplied tenant identifiers are never sufficient proof of access.
+A tenant ID supplied by an untrusted request is not proof of membership. The application boundary must derive the principal's tenant from authenticated server-side context and scope resource queries accordingly.
 
-## Run the tests
+## Run locally
 
 Requirements: PHP 8.4+ and Composer.
 
 ```bash
 composer install
 composer test
+composer analyse
+composer format
 ```
 
-## Repository structure
+## Repository map
 
 ```text
-src/
-  Domain/                 # Small, framework-independent security primitives
-  Infrastructure/Redis/   # Redis Lua rate-limit primitive
-tests/
-  Unit/                   # PHPUnit tests
-docs/                     # Architecture and threat-model notes
+src/Domain/                 # Framework-independent security rules
+src/Infrastructure/Redis/   # Atomic token-bucket Lua script
+tests/Unit/                 # Domain and tenant-isolation tests
+docs/                       # Architecture, threat model and token lifecycle
 ```
 
-## Security status
+## Deliberately out of scope today
 
-This project is for learning and engineering demonstration. It has not undergone an independent security audit and must not be used to protect production identities, credentials or customer data.
+OAuth/OIDC endpoints, refresh-token persistence and rotation, tenant-aware database repositories, key management, audit-event storage, middleware, deployment manifests and a production API are roadmap items. The architecture documents describe intended boundaries, not shipped features.
 
-## Roadmap
+## Security
 
-See [ROADMAP.md](ROADMAP.md), [architecture](docs/architecture.md), [threat model](docs/threat-model.md) and [token lifecycle notes](docs/token-lifecycle.md).
+This project has not undergone an independent security audit. Do not use it to protect production identities, credentials or customer data. See [SECURITY.md](SECURITY.md) for responsible disclosure guidance.
+
+## Engineering notes
+
+- [Architecture](docs/architecture.md)
+- [Threat model](docs/threat-model.md)
+- [Token lifecycle](docs/token-lifecycle.md)
+- [Roadmap](ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 
