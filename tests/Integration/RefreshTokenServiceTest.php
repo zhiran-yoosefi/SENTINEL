@@ -41,7 +41,7 @@ final class RefreshTokenServiceTest extends TestCase
         );
         $tenant->execute([
             'id' => $this->tenantId,
-            'slug' => 'sentinel-' . bin2hex(random_bytes(6)),
+            'slug' => sprintf('sentinel-%s', bin2hex(random_bytes(6))),
         ]);
 
         $subject = $this->pdo->prepare(
@@ -49,7 +49,7 @@ final class RefreshTokenServiceTest extends TestCase
         );
         $subject->execute([
             'id' => $this->subjectId,
-            'external_ref' => 'subject-' . bin2hex(random_bytes(6)),
+            'external_ref' => sprintf('subject-%s', bin2hex(random_bytes(6))),
         ]);
 
         $membership = $this->pdo->prepare(<<<'SQL'
