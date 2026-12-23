@@ -31,7 +31,7 @@ final class TenantAuthorizationMiddlewareTest extends TestCase
         $handler->expects(self::once())->method('handle')->with($request)->willReturn($response);
 
         $middleware = new TenantAuthorizationMiddleware(
-            new TenantAccessPolicy(),
+            new TenantAccessPolicy,
             'read',
             static fn (ServerRequestInterface $request): ResponseInterface => throw new \LogicException('Denied response must not be used.'),
         );
