@@ -10,19 +10,25 @@ final readonly class PermissionSet
     public function __construct(private array $permissions)
     {
         foreach ($permissions as $permission) {
-            if (!preg_match('/^[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*$/', $permission)) {
-                throw new \InvalidArgumentException('Permissions must use resource.action notation.');
+            if (!self::isValid($permission)) {
+                throw new \InvalidArgumentException('Permissions must use resource.action notation; wildcards are supported.');
             }
         }
     }
 
     public function allows(string $permission): bool
     {
-        if (!preg_match('/^[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*$/', $permission)) {
+        if (!self::isValid($permission) || str_contains($permission, '*')) {
             return false;
         }
+        $resource = explode('.', $permission, 2)[0];
         return in_array($permission, $this->permissions, true)
             || in_array('*.*', $this->permissions, true)
-            || in_array(explode('.', $permission, 2)[0] . '.*', $this->permissions, true);
+            || in_array($resource . '.*', $this->permissions, true);
+    }
+
+    private static function isValid(string $permission): bool
+    {
+        return preg_match('/^(?:\*|[a-z][a-z0-9_-]*)\.(?:\*|[a-z][a-z0-9_-]*)$/', $permission) === 1;
     }
 }
