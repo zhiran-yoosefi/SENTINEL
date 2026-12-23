@@ -18,7 +18,7 @@ final class TenantAccessPolicyTest extends TestCase
         $principal = new TenantPrincipal('tenant-a', 'user-1', new PermissionSet(['invoice.read']));
         $resource = new TenantResource('tenant-a', 'invoice', 'invoice-42');
 
-        self::assertTrue((new TenantAccessPolicy())->allows($principal, $resource, 'read'));
+        self::assertTrue((new TenantAccessPolicy)->allows($principal, $resource, 'read'));
         self::assertFalse((new TenantAccessPolicy())->allows($principal, $resource, 'delete'));
     }
 
