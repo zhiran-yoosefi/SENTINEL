@@ -64,6 +64,7 @@ composer format
 ```text
 src/Domain/                 # Framework-independent security rules
 src/Infrastructure/Redis/   # Atomic token-bucket Lua script
+database/schema.sql         # Reference tenant and refresh-token schema
 tests/Unit/                 # Domain and tenant-isolation tests
 docs/                       # Architecture, threat model and token lifecycle
 ```
