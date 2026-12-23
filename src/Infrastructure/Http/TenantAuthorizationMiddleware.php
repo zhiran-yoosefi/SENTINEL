@@ -20,13 +20,10 @@ final readonly class TenantAuthorizationMiddleware implements MiddlewareInterfac
      */
     private Closure $unauthorizedResponse;
 
-    /**
-     * @param callable(ServerRequestInterface): ResponseInterface $unauthorizedResponse
-     */
     public function __construct(
         private TenantAccessPolicy $policy,
         private string $action,
-        callable $unauthorizedResponse,
+        Closure $unauthorizedResponse,
         private string $principalAttribute = 'sentinel.principal',
         private string $resourceAttribute = 'sentinel.resource',
     ) {
@@ -34,7 +31,7 @@ final readonly class TenantAuthorizationMiddleware implements MiddlewareInterfac
             throw new \InvalidArgumentException('Authorization action must be a lowercase identifier.');
         }
 
-        $this->unauthorizedResponse = Closure::fromCallable($unauthorizedResponse);
+        $this->unauthorizedResponse = $unauthorizedResponse;
     }
 
     public function process(
