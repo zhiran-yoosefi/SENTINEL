@@ -15,7 +15,7 @@ final readonly class RefreshTokenCredentials
         public DateTimeImmutable $expiresAt,
     ) {
         if ($id === '' || $familyId === '' || $token === '') {
-            throw new \\InvalidArgumentException('Refresh-token credentials must contain identifiers and a token.');
+            throw new \InvalidArgumentException('Refresh-token credentials must contain identifiers and a token.');
         }
     }
 }
