@@ -30,5 +30,8 @@
     "format": "pint --test"
   },
   "minimum-stability": "stable",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "suggest": {
+    "ext-redis": "Required only when using the built-in PhpRedisExecutor adapter."
+  }
 }
