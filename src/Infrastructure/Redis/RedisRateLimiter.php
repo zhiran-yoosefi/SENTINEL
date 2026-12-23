@@ -30,7 +30,7 @@ final readonly class RedisRateLimiter
             throw new InvalidArgumentException('Rate-limit identity must be a non-empty string.');
         }
 
-        if ($capacity < 1 || ! is_finite($refillPerSecond) || $refillPerSecond <= 0
+        if ($capacity < 1 || !is_finite($refillPerSecond) || $refillPerSecond <= 0
             || $cost < 1 || $cost > $capacity) {
             throw new InvalidArgumentException('Invalid token-bucket configuration.');
         }
@@ -44,7 +44,7 @@ final readonly class RedisRateLimiter
             1,
         );
 
-        if (! is_array($result) || count($result) !== 3) {
+        if (!is_array($result) || count($result) !== 3) {
             throw new RuntimeException('Redis returned an invalid token-bucket response.');
         }
 
@@ -55,7 +55,7 @@ final readonly class RedisRateLimiter
             array_values($result),
         );
 
-        if (! in_array($allowed, [0, 1], true) || $remaining < 0 || $retryAfter < 0
+        if (!in_array($allowed, [0, 1], true) || $remaining < 0 || $retryAfter < 0
             || ($allowed === 1 && $retryAfter !== 0)
             || ($allowed === 0 && $retryAfter < 1)) {
             throw new RuntimeException('Redis returned an inconsistent token-bucket decision.');
