@@ -15,6 +15,6 @@ final class TenantAccessPolicy
             return false;
         }
 
-        return $principal->permissions->allows($resource->resourceType . '.' . $action);
+        return $principal->permissions->allows(sprintf('%s.%s', $resource->resourceType, $action));
     }
 }
