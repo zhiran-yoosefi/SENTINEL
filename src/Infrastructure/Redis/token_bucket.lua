@@ -11,7 +11,8 @@ end
 local state = redis.call('HMGET', KEYS[1], 'tokens', 'updated_at')
 local tokens = tonumber(state[1]) or capacity
 local updated = tonumber(state[2]) or now
-local elapsed = math.max(0, now - updated) / 1000
+local effective_now = math.max(now, updated)
+local elapsed = (effective_now - updated) / 1000
 local available = math.min(capacity, tokens + elapsed * refill)
 local allowed = 0
 local retry_after = 0
@@ -21,6 +22,6 @@ if available >= cost then
 else
   retry_after = math.ceil((cost - available) / refill)
 end
-redis.call('HSET', KEYS[1], 'tokens', available, 'updated_at', now)
+redis.call('HSET', KEYS[1], 'tokens', available, 'updated_at', effective_now)
 redis.call('PEXPIRE', KEYS[1], math.ceil((capacity / refill) * 2000))
 return {allowed, math.floor(available), retry_after}
