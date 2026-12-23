@@ -11,7 +11,7 @@ final class TenantAccessPolicy
         TenantResource $resource,
         string $action,
     ): bool {
-        if (!hash_equals($principal->tenantId, $resource->tenantId)) {
+        if (! hash_equals($principal->tenantId, $resource->tenantId)) {
             return false;
         }
 
