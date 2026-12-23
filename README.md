@@ -2,32 +2,31 @@
 
 **Tenant-aware authorization and API security primitives for PHP.**
 
-SENTINEL is a framework-independent security domain library. It concentrates on a narrow set of security-critical decisions: permission evaluation, tenant isolation, validated rate-limit decisions and atomic rate-limit state transitions.
+SENTINEL is a framework-independent PHP library for security-sensitive application boundaries. It provides explicit permission evaluation, tenant-scoped access decisions, validated rate-limit results and an atomic Redis token-bucket script.
 
 [![CI](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml/badge.svg)](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml)
 ![PHP](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-> **Project status:** an actively developed domain-layer prototype. It is not an identity provider, OAuth server or production API gateway. No production security claim is made.
+## Design principles
 
-## Design priorities
+- **Default deny:** malformed or unknown permissions never grant access.
+- **Tenant isolation:** a permission grant cannot cross tenant boundaries.
+- **Trusted identity context:** tenant membership must come from authenticated server-side state, never from an untrusted request field.
+- **Atomic rate limiting:** token refill and consumption happen in one Redis Lua execution.
+- **Small trusted core:** domain rules do not depend on Laravel or an HTTP framework.
 
-- **Default deny:** unknown or malformed permissions never grant access.
-- **Tenant isolation:** authorization requires the principal and resource to belong to the same tenant.
-- **Explicit policy:** authentication, tenant membership and authorization remain separate decisions.
-- **Atomic rate limiting:** the Redis Lua token-bucket script performs a bucket update as one Redis operation.
-- **Small trusted core:** domain rules have no Laravel runtime dependency.
-
-## Implemented
+## Included components
 
 | Component | Responsibility |
 |---|---|
 | `PermissionSet` | Exact grants, resource wildcards and global wildcard evaluation |
 | `TenantPrincipal` | Immutable tenant-scoped actor context |
 | `TenantResource` | Validated tenant-scoped resource identity |
-| `TenantAccessPolicy` | Enforces tenant equality before permission evaluation |
-| `RateLimitDecision` | Immutable, validated rate-limit result |
-| Redis token bucket | Atomic refill, consume, retry-after and key expiry logic |
+| `TenantAccessPolicy` | Tenant equality before permission evaluation |
+| `RateLimitDecision` | Consistent allow/deny result and retry metadata |
+| Redis token bucket | Atomic refill, consume, retry-after and key expiry |
+| PostgreSQL schema | Tenant membership, role grants and refresh-token digest storage |
 | PHPUnit suite | Permission, tenant-boundary and value-object tests |
 
 ## Authorization flow
@@ -46,7 +45,11 @@ tenant match?   PermissionSet
  deny       allow / deny
 ```
 
-A tenant ID supplied by an untrusted request is not proof of membership. The application boundary must derive the principal's tenant from authenticated server-side context and scope resource queries accordingly.
+A tenant ID supplied by a client is not proof of membership. The application boundary must derive the principal's tenant from authenticated server-side context and scope resource queries accordingly.
+
+## Rate limiting
+
+The Redis script uses a token bucket with server-supplied Unix time in milliseconds. Each invocation performs refill, decision, state update and key expiry atomically. Capacity and request cost are integer token counts; a request cost larger than capacity is rejected as invalid input.
 
 ## Run locally
 
@@ -64,18 +67,16 @@ composer format
 ```text
 src/Domain/                 # Framework-independent security rules
 src/Infrastructure/Redis/   # Atomic token-bucket Lua script
-database/schema.sql         # Reference tenant and refresh-token schema
+database/schema.sql         # Tenant, role and refresh-token reference schema
 tests/Unit/                 # Domain and tenant-isolation tests
 docs/                       # Architecture, threat model and token lifecycle
 ```
 
-## Deliberately out of scope today
+## Integration boundary
 
-OAuth/OIDC endpoints, refresh-token persistence and rotation, tenant-aware database repositories, key management, audit-event storage, middleware, deployment manifests and a production API are roadmap items. The architecture documents describe intended boundaries, not shipped features.
+SENTINEL is a security library, not an identity provider or API gateway. Authentication, OAuth/OIDC endpoints, refresh-token persistence and rotation workflows, tenant-aware repositories, key management, audit-event storage and HTTP middleware belong to the integrating application. The PostgreSQL schema is supplied as a reference and is not wired to a persistence adapter in this package.
 
-## Security
-
-This project has not undergone an independent security audit. Do not use it to protect production identities, credentials or customer data. See [SECURITY.md](SECURITY.md) for responsible disclosure guidance.
+The project has not undergone an independent security audit. Review the threat model and validate the integration before using it to protect production identities or customer data. See [SECURITY.md](SECURITY.md) for disclosure guidance.
 
 ## Engineering notes
 
