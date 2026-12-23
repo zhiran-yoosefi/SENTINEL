@@ -1,0 +1,3 @@
+# Contributing
+
+Security-sensitive changes require a threat-model update and tests for both allowed and denied behavior. Never commit secrets, real tokens, customer data or private keys. Run the test suite, static analysis and formatter before submitting a PR. Authorization tests must include cross-tenant negative cases; rate-limit tests must exercise concurrent requests and Redis failure behavior.
