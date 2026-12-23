@@ -1,54 +1,79 @@
-# SENTINEL — API Security & Identity Platform
+# SENTINEL
 
-> A multi-tenant identity and API protection service built to demonstrate security engineering, authorization design and distributed rate limiting in PHP.
+**Security primitives for multi-tenant PHP APIs.**
 
-SENTINEL is the third backend portfolio system in this account. It focuses on identity boundaries and API abuse protection rather than repeating queue or accounting patterns.
+SENTINEL is an experimental backend engineering project exploring authorization boundaries, tenant isolation, token lifecycle design and abuse protection. The repository currently contains a small, tested domain layer and a Redis token-bucket script; it is **not yet a complete identity provider or production API gateway**.
 
-## Capabilities
+[![CI](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml/badge.svg)](https://github.com/zhiran-yoosefi/SENTINEL/actions/workflows/ci.yml)
+![PHP](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-- OAuth 2.1 / OpenID Connect-oriented authorization server boundaries.
-- Short-lived access tokens and rotating refresh-token families with reuse detection.
-- RBAC plus resource-scoped permission evaluation.
-- Tenant isolation enforced in application and persistence layers.
-- Distributed token-bucket rate limiting with Redis and a safe fallback policy.
-- Security event audit trail, key rotation and revocation workflows.
+## Engineering focus
 
-## Security principles
+- Default-deny permission evaluation with exact and wildcard grants.
+- Explicit rate-limit decisions with validated counters.
+- Redis Lua token-bucket primitive for atomic rate-limit updates.
+- Security-first design notes for tenant boundaries and token handling.
 
-- Deny by default; authorization is evaluated server-side for every protected action.
-- Store refresh tokens as hashes; never persist bearer secrets in plaintext.
-- Bind tokens to issuer, audience, expiry and key identifier; rotate signing keys with overlap.
-- Do not trust tenant identifiers supplied by clients without verifying membership.
-- Rate-limit by multiple dimensions (tenant, credential, IP and route) with explicit precedence.
+## Implemented today
 
-## Stack
+| Component | Current implementation |
+|---|---|
+| `PermissionSet` | Exact grants, resource wildcards, global wildcard, invalid-request denial |
+| `RateLimitDecision` | Immutable decision value object with non-negative counter validation |
+| Redis token bucket | Lua script intended to perform the bucket update atomically |
+| Unit tests | Permission evaluation tests |
 
-PHP 8.4+, Laravel, PostgreSQL, Redis, Docker Compose, PHPUnit, PHPStan and GitHub Actions.
+## Planned, not yet implemented
 
-## Architecture
+The following are design targets, **not claims of working features**: OAuth/OIDC endpoints, refresh-token persistence and rotation, tenant-aware database repositories, key rotation, audit-event storage, distributed middleware and a deployable API.
+
+## Architecture direction
 
 ```text
-Client -> Edge Middleware -> Authentication -> Policy Engine -> Tenant-scoped Service
-                  |                |                |
-                  |                |                +-> RBAC / resource policies
-                  |                +-> Token validation / revocation
-                  +-> Redis rate-limit buckets
-
-Security events -> append-only audit log -> outbox -> SIEM adapter
+HTTP request
+    |
+Authentication boundary
+    |
+Tenant membership validation
+    |
+Permission policy (default deny)
+    |
+Application service
+    |
+Persistence + security audit event
 ```
 
-## Documentation
+The design principle is to validate identity, tenant membership and authorization independently. Client-supplied tenant identifiers are never sufficient proof of access.
 
-- [Architecture](docs/architecture.md)
-- [Threat model](docs/threat-model.md)
-- [Token lifecycle](docs/token-lifecycle.md)
-- [Roadmap](ROADMAP.md)
-- [Contributing](CONTRIBUTING.md)
+## Run the tests
 
-## Repository note
+Requirements: PHP 8.4+ and Composer.
 
-This project currently lives in the existing `fullstackopen` repository because the connected GitHub integration does not expose repository-creation or repository-renaming operations. The project itself is named SENTINEL; the repository can be renamed to `sentinel` in GitHub Settings when convenient.
+```bash
+composer install
+composer test
+```
+
+## Repository structure
+
+```text
+src/
+  Domain/                 # Small, framework-independent security primitives
+  Infrastructure/Redis/   # Redis Lua rate-limit primitive
+tests/
+  Unit/                   # PHPUnit tests
+docs/                     # Architecture and threat-model notes
+```
+
+## Security status
+
+This project is for learning and engineering demonstration. It has not undergone an independent security audit and must not be used to protect production identities, credentials or customer data.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md), [architecture](docs/architecture.md), [threat model](docs/threat-model.md) and [token lifecycle notes](docs/token-lifecycle.md).
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
