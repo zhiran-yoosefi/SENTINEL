@@ -59,6 +59,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y redis-tools
-          redis-cli -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 10 1 1000 1
+          first=$(redis-cli --raw -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 2 1 1000 1 | paste -sd ',' -)
+          second=$(redis-cli --raw -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 2 1 1000 1 | paste -sd ',' -)
+          third=$(redis-cli --raw -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 2 1 1000 1 | paste -sd ',' -)
+          clock_rollback=$(redis-cli --raw -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 2 1 500 1 | paste -sd ',' -)
+          refilled=$(redis-cli --raw -h localhost --eval src/Infrastructure/Redis/token_bucket.lua ci:sentinel , 2 1 2000 1 | paste -sd ',' -)
+          test "$first" = "1,1,0"
+          test "$second" = "1,0,0"
+          test "$third" = "0,0,1"
+          test "$clock_rollback" = "0,0,1"
+          test "$refilled" = "1,0,0"
       - name: Build test-runner image
         run: docker build --tag sentinel-ci .
