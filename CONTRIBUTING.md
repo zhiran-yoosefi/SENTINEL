@@ -1,3 +1,24 @@
 # Contributing
 
-Security-sensitive changes require a threat-model update and tests for both allowed and denied behavior. Never commit secrets, real tokens, customer data or private keys. Run the test suite, static analysis and formatter before submitting a PR. Authorization tests must include cross-tenant negative cases; rate-limit tests must exercise concurrent requests and Redis failure behavior.
+## Development setup
+
+Requirements: PHP 8.4+ and Composer.
+
+```bash
+composer install
+composer test
+composer analyse
+composer format
+```
+
+Docker builds a test-runner image; it does not start a production API or identity service.
+
+## Engineering expectations
+
+- Security changes must update the threat model.
+- Authorization tests must include both allowed and denied cases, especially cross-tenant access.
+- Never trust a tenant identifier supplied only by the request.
+- Rate-limit changes must cover clock behavior, expiry and Redis failure modes.
+- Never commit secrets, raw tokens, private keys or customer data.
+
+A pull request should explain the threat or invariant being addressed, the chosen design, its failure modes and how the behavior was verified. Reference schemas and design notes must be clearly distinguished from integrated runtime behavior.
