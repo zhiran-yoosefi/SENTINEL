@@ -234,6 +234,7 @@ final readonly class RefreshTokenService
               AND membership.status = 'active'
               AND tenants.status = 'active'
               AND subjects.status = 'active'
+            FOR SHARE OF membership, tenants, subjects
             SQL);
         $statement->execute(['tenant_id' => $tenantId, 'subject_id' => $subjectId]);
 
