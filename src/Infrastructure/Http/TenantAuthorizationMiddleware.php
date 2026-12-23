@@ -15,7 +15,9 @@ use Sentinel\Domain\TenantResource;
 
 final readonly class TenantAuthorizationMiddleware implements MiddlewareInterface
 {
-    /** @var Closure(ServerRequestInterface): ResponseInterface */
+    /**
+     * @var Closure(ServerRequestInterface): ResponseInterface
+     */
     private Closure $unauthorizedResponse;
 
     /**
