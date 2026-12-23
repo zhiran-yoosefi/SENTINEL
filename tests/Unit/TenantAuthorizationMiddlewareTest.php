@@ -9,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Sentinel\Domain\PermissionSet;
+use Sentinel\Domain\TenantAccessPolicy;
 use Sentinel\Domain\TenantPrincipal;
 use Sentinel\Domain\TenantResource;
 use Sentinel\Infrastructure\Http\TenantAuthorizationMiddleware;
@@ -30,9 +31,9 @@ final class TenantAuthorizationMiddlewareTest extends TestCase
         $handler->expects(self::once())->method('handle')->with($request)->willReturn($response);
 
         $middleware = new TenantAuthorizationMiddleware(
-            new \Sentinel\Domain\TenantAccessPolicy(),
+            new TenantAccessPolicy(),
             'read',
-            static fn (): ResponseInterface => throw new \LogicException('Denied response must not be used.'),
+            static fn (ServerRequestInterface $request): ResponseInterface => throw new \LogicException('Denied response must not be used.'),
         );
 
         self::assertSame($response, $middleware->process($request, $handler));
@@ -53,9 +54,9 @@ final class TenantAuthorizationMiddlewareTest extends TestCase
         $handler->expects(self::never())->method('handle');
 
         $middleware = new TenantAuthorizationMiddleware(
-            new \Sentinel\Domain\TenantAccessPolicy(),
+            new TenantAccessPolicy(),
             'read',
-            static fn (): ResponseInterface => $denied,
+            static fn (ServerRequestInterface $request): ResponseInterface => $denied,
         );
 
         self::assertSame($denied, $middleware->process($request, $handler));
