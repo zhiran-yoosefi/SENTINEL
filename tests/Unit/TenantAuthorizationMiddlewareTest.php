@@ -56,7 +56,7 @@ final class TenantAuthorizationMiddlewareTest extends TestCase
         $middleware = new TenantAuthorizationMiddleware(
             new TenantAccessPolicy(),
             'read',
-            static fn (ServerRequestInterface $request): ResponseInterface => $denied,
+            static fn (ServerRequestInterface $request) use ($denied): ResponseInterface => $denied,
         );
 
         self::assertSame($denied, $middleware->process($request, $handler));
