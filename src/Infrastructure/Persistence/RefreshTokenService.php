@@ -106,7 +106,7 @@ final readonly class RefreshTokenService
 
             $familyId = (string) $row['family_id'];
             $unexpired = in_array($row['is_unexpired'], [true, 1, '1', 't', 'true'], true);
-            if ($row['consumed_at'] !== null || $row['revoked_at'] !== null || ! $unexpired) {
+            if ($row['consumed_at'] !== null || $row['revoked_at'] !== null || $unexpired === false) {
                 $this->revokeFamily($tenantId, $subjectId, $familyId);
                 $this->pdo->commit();
 
