@@ -6,7 +6,12 @@ local refill = tonumber(ARGV[2])
 local now = tonumber(ARGV[3])
 local cost = tonumber(ARGV[4])
 
-if not capacity or not refill or not now or not cost
+local function is_finite(value)
+  return value ~= nil and value == value and value ~= math.huge and value ~= -math.huge
+end
+
+if not is_finite(capacity) or not is_finite(refill)
+  or not is_finite(now) or not is_finite(cost)
   or capacity <= 0 or capacity % 1 ~= 0
   or refill <= 0
   or now < 0
@@ -19,10 +24,10 @@ local state = redis.call('HMGET', KEYS[1], 'tokens', 'updated_at')
 local tokens = tonumber(state[1])
 local updated = tonumber(state[2])
 
-if not tokens or tokens ~= tokens then
+if not is_finite(tokens) then
   tokens = capacity
 end
-if not updated or updated ~= updated then
+if not is_finite(updated) then
   updated = now
 end
 
