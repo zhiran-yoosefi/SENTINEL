@@ -12,7 +12,7 @@ final class RedisRateLimiterTest extends TestCase
 {
     public function test_it_executes_the_lua_script_and_returns_a_decision(): void
     {
-        $redis = new RecordingRedisExecutor();
+        $redis = new RecordingRedisExecutor;
         $limiter = new RedisRateLimiter($redis, 'return {1, 4, 0}');
         $decision = $limiter->consume('user:42', 5, 1.5);
 
@@ -25,7 +25,7 @@ final class RedisRateLimiterTest extends TestCase
 
     public function test_it_rejects_an_invalid_redis_response(): void
     {
-        $limiter = new RedisRateLimiter(new InvalidRedisExecutor(), 'return {}');
+        $limiter = new RedisRateLimiter(new InvalidRedisExecutor, 'return {}');
 
         $this->expectException(\RuntimeException::class);
         $limiter->consume('user:42', 5, 1.0);
