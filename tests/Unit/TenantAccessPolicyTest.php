@@ -19,7 +19,7 @@ final class TenantAccessPolicyTest extends TestCase
         $resource = new TenantResource('tenant-a', 'invoice', 'invoice-42');
 
         self::assertTrue((new TenantAccessPolicy)->allows($principal, $resource, 'read'));
-        self::assertFalse((new TenantAccessPolicy())->allows($principal, $resource, 'delete'));
+        self::assertFalse((new TenantAccessPolicy)->allows($principal, $resource, 'delete'));
     }
 
     public function test_permission_does_not_cross_tenant_boundaries(): void
@@ -27,7 +27,7 @@ final class TenantAccessPolicyTest extends TestCase
         $principal = new TenantPrincipal('tenant-a', 'user-1', new PermissionSet(['*.*']));
         $resource = new TenantResource('tenant-b', 'invoice', 'invoice-42');
 
-        self::assertFalse((new TenantAccessPolicy())->allows($principal, $resource, 'read'));
+        self::assertFalse((new TenantAccessPolicy)->allows($principal, $resource, 'read'));
     }
 
     public function test_empty_identity_is_rejected(): void
