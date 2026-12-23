@@ -85,8 +85,8 @@ final class RefreshTokenServiceTest extends TestCase
         try {
             $this->service->rotate($this->tenantId, $this->subjectId, $initial->token);
             self::fail('A consumed refresh token must not be accepted again.');
-        } catch (InvalidRefreshToken) {
-            self::assertTrue(true);
+        } catch (InvalidRefreshToken $exception) {
+            self::assertStringContainsString('family was revoked', $exception->getMessage());
         }
 
         try {
