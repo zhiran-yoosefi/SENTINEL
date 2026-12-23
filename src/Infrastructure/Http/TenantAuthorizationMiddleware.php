@@ -42,11 +42,11 @@ final readonly class TenantAuthorizationMiddleware implements MiddlewareInterfac
         $principal = $request->getAttribute($this->principalAttribute);
         $resource = $request->getAttribute($this->resourceAttribute);
 
-        if (! $principal instanceof TenantPrincipal || ! $resource instanceof TenantResource) {
+        if (!$principal instanceof TenantPrincipal || !$resource instanceof TenantResource) {
             return ($this->unauthorizedResponse)($request);
         }
 
-        if (! $this->policy->allows($principal, $resource, $this->action)) {
+        if (!$this->policy->allows($principal, $resource, $this->action)) {
             return ($this->unauthorizedResponse)($request);
         }
 
