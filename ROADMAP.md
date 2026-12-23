@@ -1,24 +1,23 @@
 # Roadmap
 
-## Completed domain foundation
+## Delivered
 
-- [x] Define trust boundaries and document the threat model.
-- [x] Implement default-deny permission evaluation.
-- [x] Implement tenant-scoped principal and resource contracts.
-- [x] Enforce tenant equality before permission evaluation.
-- [x] Add an atomic Redis token-bucket Lua primitive.
-- [x] Add unit tests for authorization and cross-tenant denial.
+- [x] Default-deny permission evaluation and tenant-boundary policy.
+- [x] PSR-15 middleware for trusted principal/resource authorization.
+- [x] Atomic Redis token bucket with a PHP executor adapter.
+- [x] Opaque refresh-token issuance and one-time rotation.
+- [x] Refresh-token family revocation and reuse detection.
+- [x] PostgreSQL membership checks and digest-only token persistence.
+- [x] Unit tests and PostgreSQL integration tests for middleware and token lifecycle.
+- [x] Redis Lua smoke tests in CI.
 
 ## Next milestones
 
-- [ ] Add PostgreSQL repositories and migrations with integration tests.
-- [ ] Implement token issuance, signature verification and key identifiers.
-- [ ] Implement hashed refresh-token persistence, family rotation and reuse detection.
-- [ ] Add tenant membership resolution at the application boundary.
-- [ ] Add resource-level policy composition and middleware adapters.
-- [ ] Add Redis integration tests for refill, expiry, clock skew and failure behavior.
-- [ ] Add key rotation, revocation and emergency invalidation.
-- [ ] Add append-only security audit events and outbox delivery.
-- [ ] Add threat-driven integration tests, abuse simulations and operational runbooks.
+- [ ] Add access-token issuance and verification (JWT/OIDC) with key identifiers and rotation.
+- [ ] Implement tenant, membership, role and permission repositories.
+- [ ] Add append-only security audit events and reliable outbox delivery.
+- [ ] Add Redis integration tests for outage behavior, reconnects and high-contention workloads.
+- [ ] Add abuse simulations, fuzzing and a documented incident-response runbook.
+- [ ] Complete an independent security review before production identity use.
 
-A roadmap item is complete only when the implementation, tests and documentation are present. SQL reference material alone does not count as a working integration.
+The refresh-token service handles opaque refresh credentials only; it does not mint access tokens or replace an OAuth/OIDC provider.
