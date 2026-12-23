@@ -54,7 +54,7 @@ final class TenantAuthorizationMiddlewareTest extends TestCase
         $handler->expects(self::never())->method('handle');
 
         $middleware = new TenantAuthorizationMiddleware(
-            new TenantAccessPolicy(),
+            new TenantAccessPolicy,
             'read',
             fn (ServerRequestInterface $request): ResponseInterface => $denied,
         );
