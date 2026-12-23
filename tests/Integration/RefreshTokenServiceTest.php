@@ -92,8 +92,8 @@ final class RefreshTokenServiceTest extends TestCase
         try {
             $this->service->rotate($this->tenantId, $this->subjectId, $rotated->token);
             self::fail('A descendant token must be revoked after family reuse detection.');
-        } catch (InvalidRefreshToken) {
-            self::assertTrue(true);
+        } catch (InvalidRefreshToken $exception) {
+            self::assertStringContainsString('family was revoked', $exception->getMessage());
         }
 
         $statement = $this->pdo->prepare(
